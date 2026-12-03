@@ -1,26 +1,36 @@
 import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
 
 const proxyServer = http.createServer((request, response) => {
+    const method = request.method;
+    const pathWeb = request.url;
     let { hostname } = new URL("http://" + request.headers.host);
-
+    const host = "127.0.0.1";
     let port = null;
 
-    if (hostname === "indonesia") {
-        hostname; /*nama host yang mau dipake*/
+    if (hostname == "localhost"){
+        const html = fs.readFileSync(path.resolve(import.meta.dirname, "index.html"))
+        response.writeHead(200, {
+            "content-type" : "text/html"
+        });
+
+        return response.end(html);
+    }
+    else if(hostname === "indonesia") {
         port;/* port yang mau di pake*/
     }
     else if (hostname === "sunda") {
-        hostname; /*Nama host yang mau dipake */
-        port; /* port yang mau di pake*/
+        port;/* port yang mau di pake*/
     }
     else {
-        // returns 404, not found
+       
     }
     const server = http.request({
-        host: hostname,
+        host: host,
         port: port,
-        method: request.method,
-        path: request.path,
+        method: method,
+        path: pathWeb,
         headers: request.headers,
     });
 
