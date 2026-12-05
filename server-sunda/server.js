@@ -33,8 +33,15 @@ const server = new http.Server((request, response) => {
             return response.end("Page not found");
         }
 
+        const extension = path.extname(filePath);
+        let contentType = "text/html";
+
+        if(extension === ".jpg" || extension === ".jpeg"){
+            contentType = "image/jpeg";
+        }
+
         response.writeHead(200, {
-            "content-type" : "text/html"
+            "content-type" : contentType
         });
         response.end(html);
     });

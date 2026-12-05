@@ -1,6 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 
 const proxySecret = "random-string";
 
@@ -85,8 +86,11 @@ const proxyServer = new http.Server((request, response) => {
     });
 
     server.on("response", (serverResponse) => {
-        response.writeHead(serverResponse.statusCode, serverResponse.headers);
-        serverResponse.pipe(response);
+        response.writeHead(serverResponse.statusCode, {
+            "Content-Type": serverResponse.headers["content-type"],
+            "Content-Encoding": "gzip"
+        });
+        serverResponse.pipe(zlib.createGzip()).pipe(response);
     });
 
     server.on("error", () =>{
