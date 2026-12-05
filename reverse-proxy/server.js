@@ -1,34 +1,43 @@
 import http from "node:http";
+import https from "node:https";
 import fs from "node:fs";
 import path from "node:path";
 
 const proxySecret = "random-string";
 
-const proxyServer = new http.Server((request, response) => {
+const key = fs.readFileSync(path.resolve(import.meta.dirname, "server.key"));
+const certificate = fs.readFileSync(path.resolve(import.meta.dirname, "server.crt"));
+
+const secureHttp = {
+    key: key,
+    cert: certificate
+};
+
+const proxyServer = https.createServer(secureHttp, (request, response) => {
 
     const method = request.method;
     const url = request.url;
 
-    if (method === "POST" && url === "/set-language"){
+    if (method === "POST" && url === "/set-language") {
 
         let body = "";
 
-        request.on("data", (data)=>{
+        request.on("data", (data) => {
             body += data;
         });
 
-        request.on("end", ()=>{
+        request.on("end", () => {
 
             const data = new URLSearchParams(body);
             const bahasa = data.get("bahasa");
 
-            if(bahasa !== "indonesia" && bahasa !== "sunda"){
+            if (bahasa !== "indonesia" && bahasa !== "sunda") {
                 response.writeHead(400);
                 return response.end("Set language error");
             }
 
             response.writeHead(302, {
-                "Set-Cookie" : `lang=${bahasa}; Path=/`,
+                "Set-Cookie": `lang=${bahasa}; Path=/;  Secure;HttpOnly`,
                 "Location": "/"
             });
 
@@ -42,20 +51,20 @@ const proxyServer = new http.Server((request, response) => {
     const cookie = request.headers.cookie || "";
     let bahasa = null;
 
-    if(cookie.includes("lang=indonesia")){
+    if (cookie.includes("lang=indonesia")) {
         bahasa = "indonesia";
-    } else if(cookie.includes("lang=sunda")){
+    } else if (cookie.includes("lang=sunda")) {
         bahasa = "sunda";
     }
-        
-    if(bahasa === null){
+
+    if (bahasa === null) {
 
         const setLanguagePagePath = path.resolve(import.meta.dirname, "public/index.html");
 
         const setLanguagePage = fs.readFileSync(path.resolve(setLanguagePagePath));
 
         response.writeHead(200, {
-            "content-Type" : "text/html"
+            "content-Type": "text/html"
         });
 
         response.end(setLanguagePage);
@@ -66,9 +75,9 @@ const proxyServer = new http.Server((request, response) => {
     const host = "127.0.0.1";
     let port = null;
 
-    if(bahasa === "indonesia"){
+    if (bahasa === "indonesia") {
         port = 6767;
-    } else if (bahasa === "sunda"){
+    } else if (bahasa === "sunda") {
         port = 6969;
     }
 
@@ -79,7 +88,7 @@ const proxyServer = new http.Server((request, response) => {
         path: url,
         headers: {
             ...request.headers,
-            "secret" : proxySecret,
+            "secret": proxySecret,
         }
 
     });
@@ -89,7 +98,7 @@ const proxyServer = new http.Server((request, response) => {
         serverResponse.pipe(response);
     });
 
-    server.on("error", () =>{
+    server.on("error", () => {
         response.writeHead(502);
         response.end("Servernya Lupa Dinyalain");
     });
