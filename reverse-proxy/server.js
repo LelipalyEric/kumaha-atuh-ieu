@@ -5,7 +5,6 @@ import path from "node:path";
 const proxySecret = "random-string";
 
 const proxyServer = new http.Server((request, response) => {
-
     const method = request.method;
     const url = request.url;
 
@@ -18,8 +17,9 @@ const proxyServer = new http.Server((request, response) => {
         });
 
         request.on("end", ()=>{
-
+            console.log(body.toString());
             const data = new URLSearchParams(body);
+            console.log(data.toString());
             const bahasa = data.get("bahasa");
 
             if(bahasa !== "indonesia" && bahasa !== "sunda"){
@@ -39,9 +39,40 @@ const proxyServer = new http.Server((request, response) => {
         return;
     }
 
+    if (method === "POST" && url === "/set-theme") {
+
+        let body = "";
+
+        request.on("data", (data) => { 
+            body += data; 
+
+        });
+
+        request.on("end", () => {
+            const data = new URLSearchParams(body);
+            const theme = data.get("theme");
+
+            if (theme !== "light" && theme !== "dark") {
+                response.writeHead(400);
+                return response.end("Invalid theme");
+            }
+
+        
+            response.writeHead(200, {
+                "Set-Cookie": `theme=${theme}; Path=/`,
+                "Location": "/"
+            });
+            response.end("Theme updated");
+        });
+
+        return;
+    }
+
     const cookie = request.headers.cookie || "";
     let bahasa = null;
 
+    console.log("Cookie:",cookie.toString());
+    console.log(request.method, request.url, "| Cookie:", cookie);
     if(cookie.includes("lang=indonesia")){
         bahasa = "indonesia";
     } else if(cookie.includes("lang=sunda")){

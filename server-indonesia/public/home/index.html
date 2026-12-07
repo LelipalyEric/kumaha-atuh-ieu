@@ -50,7 +50,53 @@
       display: block;
       width: 10%;
     }
+
+    body.light-mode {
+      background-color : white;
+      color: black;
+    }
+
+    body.light-mode nav a {
+      color: black;
+    }
+
+    body.light-mode main a {
+      color: black;
+    }
+    
+    body.dark-mode {
+      background-color : black;
+      color: white;
+    }
+
+    body.dark-mode nav a {
+      color: silver;
+    }
+
+    body.dark-mode main a {
+      color: white;
+    }
+
+    
   </style>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.cookie.includes("theme=light")) {
+        document.body.classList.add("light-mode");
+      }else{
+        document.body.classList.add("dark-mode");
+      }
+    });
+
+    function toLightMode() {
+      const isLight = document.body.classList.toggle("light-mode");
+      document.body.classList.toggle("dark-mode");
+      fetch("/set-theme", {
+        method: "POST",
+        body: `theme=${isLight ? "light" : "dark"}`
+      });
+    }
+  </script>
 </head>
 <body>
   <nav>
@@ -59,6 +105,7 @@
       <li><a href="../home/index.html">Beranda</a></li>
       <li><a href="../about/index.html">Tentang Kami</a></li>
       <li><a href="../bahasa/index.html">Preferensi Bahasa</a></li>
+      <li><button type="button" onclick="toLightMode()">Ganti Tema</button></li>
     </ul>
   </nav>
 
