@@ -1,4 +1,5 @@
 import http from "node:http";
+import https from "node:https";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -6,9 +7,17 @@ import zlib from "node:zlib";
 const proxySecret = "random-string";
 const publicPath = path.resolve(import.meta.dirname, "public");
 
-const proxyServer = new http.Server((request, response) => {
-    let method = request.method;
+const key = fs.readFileSync(path.resolve(import.meta.dirname, "server.key"));
+const certificate = fs.readFileSync(path.resolve(import.meta.dirname, "server.crt"));
 
+const secureHttp = {
+    key: key,
+    cert: certificate
+};
+
+const proxyServer = https.createServer(secureHttp, (request, response) => {
+    let method = request.method;
+    
     if(!method){
         method = "GET";
     }
@@ -19,7 +28,7 @@ const proxyServer = new http.Server((request, response) => {
         rawUrl = "/";
     }
 
-    const url = new URL(rawUrl, "http://localhost");
+    const url = new URL(rawUrl, "https://localhost");
 
     const pathname = url.pathname;
 
@@ -27,7 +36,7 @@ const proxyServer = new http.Server((request, response) => {
 
         let body = "";
 
-        request.on("data", (data)=>{
+        request.on("data", (data) => {
             body += data;
         });
 
@@ -37,13 +46,13 @@ const proxyServer = new http.Server((request, response) => {
             console.log(data.toString());
             const bahasa = data.get("bahasa");
 
-            if(bahasa !== "indonesia" && bahasa !== "sunda"){
+            if (bahasa !== "indonesia" && bahasa !== "sunda") {
                 response.writeHead(400);
                 return response.end("Set language error");
             }
 
             response.writeHead(302, {
-                "Set-Cookie" : `lang=${bahasa}; Path=/`,
+                "Set-Cookie": `lang=${bahasa}; Path=/;  Secure;HttpOnly`,
                 "Location": "/"
             });
 
@@ -90,11 +99,11 @@ const proxyServer = new http.Server((request, response) => {
     console.log(request.method, request.url, "| Cookie:", cookie);
     if(cookie.includes("lang=indonesia")){
         bahasa = "indonesia";
-    } else if(cookie.includes("lang=sunda")){
+    } else if (cookie.includes("lang=sunda")) {
         bahasa = "sunda";
     }
-        
-    if(bahasa === null){
+
+    if (bahasa === null) {
 
         let filePath = path.join(publicPath, "index.html");
 
@@ -132,9 +141,9 @@ const proxyServer = new http.Server((request, response) => {
     const host = "127.0.0.1";
     let port = null;
 
-    if(bahasa === "indonesia"){
+    if (bahasa === "indonesia") {
         port = 6767;
-    } else if (bahasa === "sunda"){
+    } else if (bahasa === "sunda") {
         port = 6969;
     }
 
@@ -145,7 +154,7 @@ const proxyServer = new http.Server((request, response) => {
         path: pathname,
         headers: {
             ...request.headers,
-            "secret" : proxySecret,
+            "secret": proxySecret,
         }
 
     });
@@ -158,7 +167,7 @@ const proxyServer = new http.Server((request, response) => {
         serverResponse.pipe(zlib.createGzip()).pipe(response);
     });
 
-    server.on("error", () =>{
+    server.on("error", () => {
         response.writeHead(502);
         response.end("Servernya Lupa Dinyalain");
     });
