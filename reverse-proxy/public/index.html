@@ -3,12 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <title>Pilih Bahasa</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: black;
+      color: white;
+    }
+
+    main {
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .cards {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      display: block;
+      width: 220px;
+      padding: 1rem;
+      border: 1px solid #444;
+      background-color: #111;
+      cursor: pointer;
+    }
+
+    .flag {
+      display: block;
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      padding: 0.75rem 2rem;
+      color: black;
+      background-color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-  <h1>Pilih Bahasa / Pilih Basa</h1>
-  <form action="/set-language" method="POST">
-    <button type="submit" name="bahasa" value="indonesia">Bahasa Indonesia</button>
-    <button type="submit" name="bahasa" value="sunda">Basa Sunda</button>
-  </form>
+  <main>
+      <h1>Pilih Bahasa / Pilih Basa</h1>
+      <form action="/set-language" method="POST">
+      <div class="cards">
+        <label class="card">
+          <img class="flag" src="/assets/Indonesia_Flag.webp" alt="Bendera Indonesia">
+          <button type="submit" name="bahasa" value="indonesia">
+            Bahasa Indonesia
+            <br>
+            Basa Indonesia 
+          </button>
+        </label>
+
+        <label class="card">
+          <img class="flag" src="/assets/Sunda_Flag.webp" alt="Bendera Sunda">
+          <button type="submit" name="bahasa" value="sunda">
+            Bahasa Sunda
+            <br>
+            Basa Sunda
+            </button>
+        </label>
+      </div>
+      </form>
+  </main>
 </body>
 </html>

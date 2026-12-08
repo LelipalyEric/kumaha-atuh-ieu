@@ -45,7 +45,58 @@
       margin-bottom: 1rem;
       color: white;
     }
+
+    img {
+      display: block;
+      width: 10%;
+    }
+
+    body.light-mode {
+      background-color : white;
+      color: black;
+    }
+
+    body.light-mode nav a {
+      color: black;
+    }
+
+    body.light-mode main a {
+      color: black;
+    }
+    
+    body.dark-mode {
+      background-color : black;
+      color: white;
+    }
+
+    body.dark-mode nav a {
+      color: silver;
+    }
+
+    body.dark-mode main a {
+      color: white;
+    }
+
+    
   </style>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.cookie.includes("theme=light")) {
+        document.body.classList.add("light-mode");
+      }else{
+        document.body.classList.add("dark-mode");
+      }
+    });
+
+    function toLightMode() {
+      const isLight = document.body.classList.toggle("light-mode");
+      document.body.classList.toggle("dark-mode");
+      fetch("/set-theme", {
+        method: "POST",
+        body: `theme=${isLight ? "light" : "dark"}`
+      });
+    }
+  </script>
 </head>
 <body>
   <nav>
@@ -54,15 +105,24 @@
       <li><a href="../home/index.html">Tepas</a></li>
       <li><a href="../about/index.html">Perkawis Sim Kuring</a></li>
       <li><a href="../bahasa/index.html">Karesep Basa</a></li>
+      <li><button type="button" onclick="toLightMode()">Robah téma</button></li>
     </ul>
   </nav>
 
   <main>
     <h1>Daptar Warta</h1>
-    <a href="../berita/index.html">Naha Hitler Pupus di Garut?</a>
-    <a>Lalakon Perjuangan Pangéran Diponegoro dina Perang Jawa</a>
-    <a>Misteri Torowongan Handapeun Taneuh Titinggal Jaman Baheula</a>
-    <a>Kapendakna Prasasti Kuno di Léngkob Gunung Ciremai</a>
+    <a href="../berita/index.html">Naha Hitler Pupus di Garut?
+      <img src="../assets/GAMBAR_BERITA.jpeg" alt="Gambar Berita">
+    </a>
+    <a>Lalakon Perjuangan Pangéran Diponegoro dina Perang Jawa
+      <img src="../assets/Diponogoro.jpg" alt="Gambar Berita">
+    </a>
+    <a>Misteri Torowongan Handapeun Taneuh Titinggal Jaman Baheula 
+      <img src="../assets/Lobang_Jepang.jpg" alt="Gambar Berita">
+    </a>
+    <a>Kapendakna Prasasti Kuno di Léngkob Gunung Ciremai
+      <img src="../assets/Ciremai.jpg" alt="Gambar Berita">
+    </a>
   </main>
 </body>
 </html>
