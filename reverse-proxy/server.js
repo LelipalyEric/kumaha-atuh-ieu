@@ -3,12 +3,26 @@ import fs from "node:fs";
 import path from "node:path";
 
 const proxySecret = "random-string";
+const publicPath = path.resolve(import.meta.dirname, "public");
 
 const proxyServer = new http.Server((request, response) => {
-    const method = request.method;
-    const url = request.url;
+    let method = request.method;
 
-    if (method === "POST" && url === "/set-language"){
+    if(!method){
+        method = "GET";
+    }
+
+    let rawUrl = request.url;
+
+    if(!rawUrl){
+        rawUrl = "/";
+    }
+
+    const url = new URL(rawUrl, "http://localhost");
+
+    const pathname = url.pathname;
+
+    if (method === "POST" && pathname === "/set-language"){
 
         let body = "";
 
@@ -39,7 +53,7 @@ const proxyServer = new http.Server((request, response) => {
         return;
     }
 
-    if (method === "POST" && url === "/set-theme") {
+    if (method === "POST" && pathname === "/set-theme") {
 
         let body = "";
 
@@ -81,17 +95,37 @@ const proxyServer = new http.Server((request, response) => {
         
     if(bahasa === null){
 
-        const setLanguagePagePath = path.resolve(import.meta.dirname, "public/index.html");
+        let filePath = path.join(publicPath, "index.html");
 
-        const setLanguagePage = fs.readFileSync(path.resolve(setLanguagePagePath));
+        if (pathname.startsWith("/assets/")) {
+            filePath = path.join(publicPath, pathname);
+        }
 
-        response.writeHead(200, {
-            "content-Type" : "text/html"
+        const resolvedFile = path.resolve(filePath);
+
+        fs.readFile(resolvedFile, (error, data) => {
+            if (error) {
+                response.writeHead(404, { "Content-Type": "text/plain" });
+                return response.end("Not found");
+            }
+
+            const ext = path.extname(resolvedFile);
+
+            let contentType = "text/html";
+
+            if (ext === ".jpg" || ext === ".jpeg") {
+                contentType = "image/jpeg";
+            } else if (ext === ".png") {
+                contentType = "image/png";
+            } else if (ext === ".webp") {
+                contentType = "image/webp";
+            }
+
+            response.writeHead(200, { "Content-Type": contentType });
+            response.end(data);
         });
 
-        response.end(setLanguagePage);
         return;
-
     }
 
     const host = "127.0.0.1";
@@ -107,7 +141,7 @@ const proxyServer = new http.Server((request, response) => {
         host: host,
         port: port,
         method: method,
-        path: url,
+        path: pathname,
         headers: {
             ...request.headers,
             "secret" : proxySecret,
