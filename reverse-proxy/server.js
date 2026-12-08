@@ -82,7 +82,7 @@ const proxyServer = https.createServer(secureHttp, (request, response) => {
             }
 
         
-            response.writeHead(200, {
+            response.writeHead(302, {
                 "Set-Cookie": `theme=${theme}; Path=/`,
                 "Location": "/"
             });
@@ -115,7 +115,7 @@ const proxyServer = https.createServer(secureHttp, (request, response) => {
 
         fs.readFile(resolvedFile, (error, data) => {
             if (error) {
-                response.writeHead(404, { "Content-Type": "text/plain" });
+                response.writeHead(404);
                 return response.end("Not found");
             }
 
